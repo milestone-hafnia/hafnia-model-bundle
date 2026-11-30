@@ -577,8 +577,8 @@ flowchart LR
     M --> F[Hafnia's run_benchmark, measure_latency<br/>accuracy + latency per component]
 ```
 
-Only the network component changes along the way. In package-openvino, `scripts/export_to_onnx.py`
-does the first two arrows, `scripts/export_onnx_to_openvino.py` the conversions to OpenVINO and
+Only the network component changes along the way. In package-openvino, `scripts/create_bundle_from_pretrained_model.py`
+does the first two arrows, `scripts/export_to_openvino.py` the conversions to OpenVINO and
 `scripts/benchmark.py` the benchmarks, logged with `HafniaLogger`.
 
 The ONNX Runtime path is the **reference**. Comparing ORT vs OpenVINO FP32 vs OpenVINO INT8 on the
