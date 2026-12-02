@@ -5,9 +5,29 @@ graph of components. This library writes bundles from pretrained models and trai
 (torch → ONNX → OpenVINO IR → INT8), and runs any bundle through one `InferenceModel` interface that always
 returns Hafnia primitives, so models can be visualized, benchmarked and served the same way.
 
-The Hafnia trainer package package-openvino installs it from this repository to export, convert and benchmark
-bundles on the Hafnia platform. See [docs/design.md](docs/design.md) for the design
-and decisions.
+It is used on the Hafnia platform to export, convert and benchmark models, and it works on its own: it
+depends on the [hafnia](https://pypi.org/project/hafnia/) SDK, but needs no Hafnia account to run.
+
+## Install
+
+Python 3.11 or later.
+
+```bash
+pip install hafnia-model-bundle                              # Describe, read and write bundles (no torch)
+pip install "hafnia-model-bundle[torch,onnxruntime,openvino]"  # Also run and convert bundles
+```
+
+Each model family and inference engine is an optional extra, so you only install what you use:
+
+| Extra | Adds | Needed for |
+|---|---|---|
+| `torch` | torch, torchvision, onnx | The graph engine that runs every bundle, conversion to ONNX, the torchvision models |
+| `onnxruntime` | ONNX Runtime | Running ONNX networks |
+| `openvino` | OpenVINO, NNCF | Converting to OpenVINO IR and INT8, running OpenVINO networks |
+| `rfdetr` | rfdetr | RF-DETR models (with the `torch` extra) |
+
+RF-DETR is limited to versions below 1.9 for now. Newer versions give detections that no longer match
+RF-DETR's own output closely enough.
 
 ## Inside a bundle: definition and implementation
 
@@ -45,8 +65,8 @@ has.
 
 The export step for the two supported frameworks (torchvision and RF-DETR) is the `hafnia_model_bundle.exporters` package. It
 is the only part that depends on the frameworks, and in the concept it belongs on the trainer package side. A
-bundle with a torch network needs `hafnia_model_bundle.exporters` to rebuild the network, so the bundles that cross to
-package-openvino are ONNX or OpenVINO bundles.
+bundle with a torch network needs `hafnia_model_bundle.exporters` to rebuild the network, so a bundle that is
+passed to a program that only converts and runs models is an ONNX or OpenVINO bundle.
 
 ## Supported models
 
@@ -114,6 +134,17 @@ uv run ruff check src tests examples          # Lint
 uv run ruff format src tests examples         # Format
 uv run mypy src tests examples                # Type check
 ```
+
+GitHub Actions runs the lint, format, type and test commands above on every pull request and on every push to
+`main` (see `.github/workflows/`). All of them must pass before a pull request can be merged.
+
+## Extension points
+
+Another package can add component implementations, converters and pretrained models through three entry-point
+groups in its `pyproject.toml`: `hafnia.model_bundle_components`, `hafnia.model_bundle_converters` and
+`hafnia.model_bundle_pretrained_models`. The entry points of this package (in its own `pyproject.toml`) show the
+form of each. These extension points and the component type names stored in `model_info.json` may still change
+before version 1.0.
 
 ## Usage
 

@@ -3,7 +3,7 @@ files, component definitions, bundle conversion and the interface of a loaded mo
 
 Nothing here computes anything: the torch graph engine ('hafnia_model_bundle.torch') implements the component
 definitions and runs the graph. It is imported when a graph is loaded, so describing, reading and writing a
-bundle needs no tensor library (see docs/design.md)."""
+bundle needs no tensor library."""
 
 from hafnia_model_bundle.core.benchmark import AlignPredictionClasses
 from hafnia_model_bundle.core.bundle_io import MODEL_INFO_FILENAME

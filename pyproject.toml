@@ -3,20 +3,36 @@ name = "hafnia-model-bundle"
 version = "0.1.0"
 description = "Model bundles: describe a model as a graph of components, convert it to OpenVINO and run any bundle"
 readme = "README.md"
+authors = [{ name = "Milestone Systems", email = "hafniaplatform@milestone.dk" }]
 license = "MIT"
 license-files = ["LICENSE"]
+keywords = ["model bundle", "openvino", "onnx", "object detection", "image classification", "inference", "hafnia"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
 requires-python = ">=3.11"
-dependencies = ["hafnia>=0.8.7", "numpy>=1.26", "pydantic>=2.10.4"]
+dependencies = ["hafnia>=0.8.7", "numpy>=2.0", "pydantic>=2.10.4"] # numpy>=2.0: pyarrow, which hafnia needs, requires it
 
 [project.urls]
+Homepage = "https://github.com/milestone-hafnia/hafnia-model-bundle"
 Repository = "https://github.com/milestone-hafnia/hafnia-model-bundle"
+Issues = "https://github.com/milestone-hafnia/hafnia-model-bundle/issues"
 
+# The lowest versions are the lowest that pass the full test suite. The highest are not capped, except RF-DETR:
+# 1.9.0 and later fail the parity test on original images (a detection of RF-DETR's own output moves by about 6 IoU
+# points), so the range stops at the last version that passes.
 [project.optional-dependencies]
-torch = ["onnx>=1.17.0", "torch==2.10.0", "torchvision==0.25.0"]
+torch = ["onnx>=1.17.0", "torch>=2.7.1", "torchvision>=0.22.1"]
 onnxruntime = ["onnxruntime>=1.26.0"]
-openvino = ["nncf>=2.19.0", "openvino>=2025.3.0"]
+openvino = ["nncf>=2.19.0", "openvino>=2026.1.0"] # 2025.3 to 2026.0 fail on the Faster R-CNN networks
 rfdetr = [
-    "rfdetr==1.8.1",
+    "rfdetr>=1.7.1,<1.9",
 ] # RF-DETR bundles (hafnia_model_bundle.exporters.rfdetr_detection), with the torch extra
 
 [dependency-groups]
@@ -42,6 +58,10 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/hafnia_model_bundle"]
+
+# The source distribution holds the package, the readme and the license, not the tests, lockfile or repository files
+[tool.hatch.build.targets.sdist]
+include = ["/src"]
 
 [tool.ruff]
 extend-include = ["*.ipynb"]

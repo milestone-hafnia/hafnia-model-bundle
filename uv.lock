@@ -1082,14 +1082,14 @@ dev = [
 requires-dist = [
     { name = "hafnia", specifier = ">=0.8.7" },
     { name = "nncf", marker = "extra == 'openvino'", specifier = ">=2.19.0" },
-    { name = "numpy", specifier = ">=1.26" },
+    { name = "numpy", specifier = ">=2.0" },
     { name = "onnx", marker = "extra == 'torch'", specifier = ">=1.17.0" },
     { name = "onnxruntime", marker = "extra == 'onnxruntime'", specifier = ">=1.26.0" },
-    { name = "openvino", marker = "extra == 'openvino'", specifier = ">=2025.3.0" },
+    { name = "openvino", marker = "extra == 'openvino'", specifier = ">=2026.1.0" },
     { name = "pydantic", specifier = ">=2.10.4" },
-    { name = "rfdetr", marker = "extra == 'rfdetr'", specifier = "==1.8.1" },
-    { name = "torch", marker = "extra == 'torch'", specifier = "==2.10.0" },
-    { name = "torchvision", marker = "extra == 'torch'", specifier = "==0.25.0" },
+    { name = "rfdetr", marker = "extra == 'rfdetr'", specifier = ">=1.7.1,<1.9" },
+    { name = "torch", marker = "extra == 'torch'", specifier = ">=2.7.1" },
+    { name = "torchvision", marker = "extra == 'torch'", specifier = ">=0.22.1" },
 ]
 provides-extras = ["torch", "onnxruntime", "openvino", "rfdetr"]
 
