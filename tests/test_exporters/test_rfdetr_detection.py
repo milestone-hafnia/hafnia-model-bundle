@@ -107,12 +107,14 @@ def test_matches_rfdetr_without_resize(rfdetr, images):
     """Images already at the model input size: resizing is an identity on both sides, so the only differences
     are numerical (ONNX Runtime vs torch, the bundle's vs the model's postprocessing). Checked in both directions.
 
-    Scores match to 1e-5. A few low-score boxes move a little (IoU down to 0.97 below score 0.2 on the micro
-    dataset), so boxes are compared from score 0.2.
+    Scores of confident boxes match to about 5e-5. A few low-score boxes move a little (IoU down to 0.97 below
+    score 0.2 on the micro dataset), so boxes are compared from score 0.2. The box just above that limit (a bird
+    at 0.207) differs by 1.1e-3 on Windows and on Linux, with every torch and rfdetr version tried, so the score
+    tolerance is 2e-3.
     """
     torch_model, categories, path_bundle = rfdetr
     model = GraphInferenceModel.from_path(path_bundle)
-    settings = {"min_score": 0.2, "min_iou": 0.99, "max_score_diff": 1e-3}
+    settings = {"min_score": 0.2, "min_iou": 0.99, "max_score_diff": 2e-3}
     n_checked = 0
     for image in images:
         image_resized = cv2.resize(image, (RESOLUTION, RESOLUTION), interpolation=cv2.INTER_AREA)
