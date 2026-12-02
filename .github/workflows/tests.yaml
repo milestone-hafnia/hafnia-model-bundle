@@ -25,6 +25,13 @@ jobs:
       - name: Disk space after install
         run: df -h /
 
+      - name: Cache pretrained weights
+        uses: actions/cache@v6
+        with:
+          path: models
+          key: weights-${{ hashFiles('uv.lock') }}
+          restore-keys: weights-
+      
       - name: Run tests (slow end-to-end tests included)
         run: uv run pytest -v
 
