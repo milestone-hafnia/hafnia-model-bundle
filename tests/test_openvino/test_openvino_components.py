@@ -16,6 +16,8 @@ from hafnia_model_bundle.core import AlignPredictionClasses, GraphInferenceModel
 pytest.importorskip("torch")
 pytest.importorskip("onnxruntime")
 pytest.importorskip("openvino")
+import openvino as ov
+
 from hafnia_model_bundle.onnxruntime.components import OnnxRuntimeNetwork
 from hafnia_model_bundle.openvino.components import OpenVINOIRNetwork, OpenVINOOnnxNetwork
 
@@ -103,8 +105,28 @@ def test_engine_options(ssd_ir, images):
     assert model.predict(images[0])
     with pytest.raises(ValueError, match="Unsupported performance hint"):
         GraphInferenceModel.from_path(ssd_ir, engine_options={"openvino": {"performance_hint": "fastest"}})
+    with pytest.raises(ValueError, match="Unsupported inference precision"):
+        GraphInferenceModel.from_path(ssd_ir, engine_options={"openvino": {"inference_precision": "int3"}})
     with pytest.raises(TypeError, match="Unknown OpenVINO engine options"):
         GraphInferenceModel.from_path(ssd_ir, engine_options={"openvino": {"unknown_option": 1}})
+
+
+@pytest.mark.parametrize(
+    ("engine_options", "expected"),
+    [({}, "f32"), ({"inference_precision": "bf16"}, "bf16"), ({"inference_precision": "F16"}, "f16")],
+)
+def test_inference_precision_on_cpu(ssd_ir, monkeypatch, engine_options, expected):
+    """The CPU computes in f32 unless asked otherwise, so results don't depend on the CPU's bf16 support."""
+    configs = []
+    compile_model = ov.Core.compile_model
+
+    def record_config(self, model, device_name=None, config=None, *args, **kwargs):
+        configs.append(config)
+        return compile_model(self, model, device_name, config, *args, **kwargs)
+
+    monkeypatch.setattr(ov.Core, "compile_model", record_config)
+    GraphInferenceModel.from_path(ssd_ir, device="CPU", engine_options={"openvino": engine_options})
+    assert configs[-1]["INFERENCE_PRECISION_HINT"] == expected
 
 
 def test_hafnia_benchmark_on_micro_coco(ssd, ssd_ir, micro_coco):

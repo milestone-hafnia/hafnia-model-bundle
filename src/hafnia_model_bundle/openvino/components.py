@@ -16,6 +16,7 @@ from hafnia_model_bundle.torch.network import FileNetwork
 
 ENGINE = "openvino"
 PERFORMANCE_HINTS = ("LATENCY", "THROUGHPUT", "CUMULATIVE_THROUGHPUT")
+INFERENCE_PRECISIONS = ("f32", "f16", "bf16")
 
 
 N = TypeVar("N", bound=NetworkDefinition)
@@ -26,10 +27,15 @@ class _OpenVINONetwork(FileNetwork[N]):
 
     def load_network(self, path_model: Path) -> None:
         """Options: 'device' is an OpenVINO device name (e.g. 'CPU', 'GPU', 'NPU', 'AUTO'), 'num_threads' the
-        inference threads. Engine option 'performance_hint': 'LATENCY', 'THROUGHPUT' or 'CUMULATIVE_THROUGHPUT'."""
+        inference threads. Engine option 'performance_hint': 'LATENCY', 'THROUGHPUT' or 'CUMULATIVE_THROUGHPUT'.
+        Engine option 'inference_precision': 'f32', 'f16' or 'bf16', the precision the device computes in. On
+        'CPU' it defaults to 'f32': without it OpenVINO computes FP32 networks in bf16 on CPUs with native bf16
+        support (e.g. Intel AMX), so the same model would give different results on different machines. Other
+        devices keep their own default."""
         options = self.context.options
         engine_options = options.for_engine(ENGINE)
         performance_hint = engine_options.pop("performance_hint", None)
+        inference_precision = engine_options.pop("inference_precision", None)
         if engine_options:
             raise TypeError(f"Unknown OpenVINO engine options: {sorted(engine_options)}")
         config: Dict[str, Any] = {}
@@ -39,6 +45,14 @@ class _OpenVINONetwork(FileNetwork[N]):
             if performance_hint.upper() not in PERFORMANCE_HINTS:
                 raise ValueError(f"Unsupported performance hint '{performance_hint}'. Options: {PERFORMANCE_HINTS}")
             config["PERFORMANCE_HINT"] = performance_hint.upper()
+        if inference_precision is None and options.device.upper() == "CPU":
+            inference_precision = "f32"
+        if inference_precision is not None:
+            if inference_precision.lower() not in INFERENCE_PRECISIONS:
+                raise ValueError(
+                    f"Unsupported inference precision '{inference_precision}'. Options: {INFERENCE_PRECISIONS}"
+                )
+            config["INFERENCE_PRECISION_HINT"] = inference_precision.lower()
 
         core = ov.Core()
         # Without mmap the weights are read into memory, so the extracted bundle can be deleted after loading
