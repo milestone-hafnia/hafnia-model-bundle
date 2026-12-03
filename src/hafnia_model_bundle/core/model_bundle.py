@@ -23,7 +23,7 @@ definition ('hafnia_model_bundle.core.definition'), and how it is computed is up
 the bundle ('hafnia_model_bundle.torch'). A conversion (e.g. ONNX -> OpenVINO) copies the description and only
 replaces the components it converts.
 
-The extension lives here until the schema has settled and is then moved to hafnia (see docs/design.md).
+The extension lives here until the schema has settled and is then moved to hafnia.
 """
 
 import contextlib
