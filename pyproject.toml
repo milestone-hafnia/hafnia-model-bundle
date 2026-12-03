@@ -24,9 +24,12 @@ Homepage = "https://github.com/milestone-hafnia/hafnia-model-bundle"
 Repository = "https://github.com/milestone-hafnia/hafnia-model-bundle"
 Issues = "https://github.com/milestone-hafnia/hafnia-model-bundle/issues"
 
-# The lowest versions are the lowest that pass the full test suite. The highest are not capped, except RF-DETR:
-# 1.9.0 and later fail the parity test on original images (a detection of RF-DETR's own output moves by about 6 IoU
-# points), so the range stops at the last version that passes.
+# Version ranges (dependency study, 2026-12-02): the full test suite, slow tests included, passed at both ends of
+# the ranges, not in between. The lower bounds are the lowest versions tested, not necessarily the lowest that work
+# (torch 2.7.1, rfdetr 1.7.1, hafnia 0.8.7, numpy 2.0). The upper end was tested with torch 2.15, openvino 2026.5
+# and nncf 3.5. CI runs only the versions in uv.lock, so a newer release can break the package unnoticed. Only
+# RF-DETR is capped: 1.9.0 and later fail the parity test on original images (a detection of RF-DETR's own output
+# moves by about 6 IoU points), so the range stops at the last version that passes.
 [project.optional-dependencies]
 torch = ["onnx>=1.17.0", "torch>=2.7.1", "torchvision>=0.22.1"]
 onnxruntime = ["onnxruntime>=1.26.0"]

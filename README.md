@@ -29,6 +29,13 @@ Each model family and inference engine is an optional extra, so you only install
 RF-DETR is limited to versions below 1.9 for now. Newer versions give detections that no longer match
 RF-DETR's own output closely enough.
 
+The version ranges are wide: the test suite passed at both ends of them, not in between. CI tests the versions in
+`uv.lock`. For a known-good set, install:
+
+```bash
+pip install "hafnia-model-bundle[torch,onnxruntime,openvino,rfdetr]" torch==2.10.0 torchvision==0.25.0 rfdetr==1.8.1
+```
+
 ## Inside a bundle: definition and implementation
 
 A bundle is a zip with the model files and a `model_info.json` that describes the model as a **graph of
