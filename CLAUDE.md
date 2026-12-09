@@ -1,9 +1,8 @@
 # hafnia-model-bundle
 
 The model bundle library: it writes bundles, converts them to OpenVINO and runs any bundle through one
-`InferenceModel` interface that returns Hafnia primitives. The Hafnia trainer package
-package-openvino installs it from this repository. [README.md](README.md) has the usage,
-[docs/design.md](docs/design.md) the design and the decisions with dates.
+`InferenceModel` interface that returns Hafnia primitives. It is published on PyPI as `hafnia-model-bundle`.
+[README.md](README.md) has the usage.
 
 ## Concept
 
@@ -68,9 +67,8 @@ One package, `hafnia_model_bundle`, with a subpackage per concept. Importing it 
 - The bundle format has a version (`MODEL_INFO_FORMAT_VERSION`). Bundles of another major version are
   rejected, so a change to the schema needs a new version.
 - A new model family needs a parity test against the original model.
-- Update `docs/design.md` when the design changes, and add the decision to its "Decisions" section.
-- Each fact has one home. How to use it: the README usage block and the docstrings. How it works and why:
-  `docs/design.md`. Don't copy signatures or file trees into the documents, as copies go stale.
+- Each fact has one home. How to use it: the README usage block and the docstrings. Don't copy signatures or
+  file trees into the documents, as copies go stale.
 
 ## Commands
 

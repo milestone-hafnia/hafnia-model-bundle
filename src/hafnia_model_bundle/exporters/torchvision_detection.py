@@ -2,7 +2,7 @@
 
 The bundle is a graph of components with a torch network (defined in
 'hafnia_model_bundle.exporters.definitions'), which converts to ONNX and from there to OpenVINO (see
-'hafnia_model_bundle.core.convert'). Two kinds of networks (see docs/design.md):
+'hafnia_model_bundle.core.convert'). Two kinds of networks:
 
 - SSD models (e.g. 'ssdlite320_mobilenet_v3_large') are the **network only** ('torchvision_ssd_network'): input
   '[N, 3, H, W]', output per-anchor decoded boxes and class scores. Resizing and normalization run before the

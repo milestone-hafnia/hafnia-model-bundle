@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from hafnia.dataset.hafnia_dataset_types import ModelInfo
 from hafnia.dataset.primitives import Bbox
@@ -5,6 +7,7 @@ from helpers import make_bundle
 from pydantic import ValidationError
 
 from hafnia_model_bundle.core import ComponentInfo, GraphInfo, ModelBundle
+from hafnia_model_bundle.core.model_bundle import MODEL_INFO_FORMAT_VERSION
 
 
 def component(name="step", inputs=None, outputs=None, **kwargs) -> ComponentInfo:
@@ -63,6 +66,23 @@ def test_components_for_outputs():
     with pytest.raises(KeyError, match=r"no data keys \['nothing'\]"):
         graph.components_for(["nothing"])
     assert graph.get_component("resize").type == "resize_image"
+
+
+def test_format_version_is_part_of_the_contract():
+    """Bundles are stored with their format version, so changing it is a decision. This test names the version,
+    so a change shows up in review. Any minor version of the supported major version loads."""
+    bundle = make_bundle()
+    assert MODEL_INFO_FORMAT_VERSION == "3.0.0"
+    assert bundle.format_version == "3.0.0"
+    assert json.loads(bundle.model_dump_json())["format_version"] == "3.0.0"
+
+    data = bundle.model_dump()
+    for accepted in ("3.0.0", "3.1.0", "3.12.4"):
+        data["format_version"] = accepted
+        assert ModelBundle.model_validate(data).format_version == accepted
+    data["format_version"] = "4.0.0"
+    with pytest.raises(ValidationError, match=r"Unsupported model info format version '4\.0\.0'"):
+        ModelBundle.model_validate(data)
 
 
 def test_other_format_versions_are_rejected():
