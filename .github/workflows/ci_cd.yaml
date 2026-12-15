@@ -34,6 +34,9 @@ jobs:
     name: Publish Package to TestPyPI (manual)
     needs: build
     if: github.event_name == 'workflow_dispatch'
+    permissions:
+      id-token: write # a called workflow cannot exceed the caller's permissions; needed for trusted publishing
+      contents: read
     uses: ./.github/workflows/publish_pypi.yaml
     with:
       environment: testpypi
@@ -51,6 +54,9 @@ jobs:
     name: Publish Package to PyPI
     needs: [build, check-release]
     if: needs.check-release.outputs.make_release == 'true'
+    permissions:
+      id-token: write # a called workflow cannot exceed the caller's permissions; needed for trusted publishing
+      contents: read
     uses: ./.github/workflows/publish_pypi.yaml
     with:
       environment: pypi
