@@ -22,3 +22,42 @@ jobs:
   test:
     name: Tests
     uses: ./.github/workflows/tests.yaml
+
+  build:
+    name: Build Package
+    needs: [lint, test]
+    uses: ./.github/workflows/build.yaml
+
+  # Release: merging a version bump to main publishes it. Skipped when a GitHub Release v<version> already exists.
+  check-release:
+    name: Check if Release Exists
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/check_release.yaml
+    with:
+      package-version: ${{ needs.build.outputs.package-version }}
+
+  publish-pypi:
+    name: Publish Package to PyPI
+    needs: [build, check-release]
+    if: needs.check-release.outputs.make_release == 'true'
+    uses: ./.github/workflows/publish_pypi.yaml
+    with:
+      environment: pypi
+
+  # Created only after a successful publish, so a failed publish can be retried by re-running the workflow.
+  create-release:
+    name: Create GitHub Release
+    needs: [build, publish-pypi]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.build.outputs.package-version }}
+        run: |
+          gh release create "v${VERSION}" --repo="$GITHUB_REPOSITORY" --target="$GITHUB_SHA" \
+            --title="${GITHUB_REPOSITORY#*/} ${VERSION}" --generate-notes

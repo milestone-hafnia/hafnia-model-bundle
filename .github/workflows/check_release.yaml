@@ -1,0 +1,40 @@
+name: Check Release
+
+# Decides whether this version still needs releasing: true when no GitHub Release v<version> exists.
+# Releases are created only after a successful publish (see ci_cd.yaml), so a failed publish can be retried.
+
+on:
+  workflow_call:
+    inputs:
+      package-version:
+        required: true
+        type: string
+    outputs:
+      make_release:
+        description: "Whether this version has not been released yet"
+        value: ${{ jobs.check.outputs.make_release }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      make_release: ${{ steps.check_release.outputs.make_release }}
+    steps:
+      - name: Check if release exists
+        id: check_release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.package-version }}
+        run: |
+          TAG="v${VERSION}"
+          if gh release view "$TAG" --repo="$GITHUB_REPOSITORY" &>/dev/null; then
+            echo "Release $TAG already exists. Nothing to publish."
+            echo "make_release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Release $TAG does not exist. Will publish."
+            echo "make_release=true" >> "$GITHUB_OUTPUT"
+          fi

@@ -1,0 +1,48 @@
+name: Publish Package
+
+# Trusted publishing (OpenID Connect): no tokens. The repository, the workflow file name of the caller (ci_cd.yaml)
+# and the environment name must match the trusted publisher configured on pypi.org / test.pypi.org.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: 'Environment name: "pypi" or "testpypi"'
+        required: true
+        type: string
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ inputs.environment }}
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Download package artifact
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: python-package
+          path: dist/
+
+      - name: Verify package files
+        run: |
+          if [ -z "$(ls -A dist/)" ]; then
+            echo "No package files found in the artifact"
+            exit 1
+          fi
+          ls -la dist/
+
+      - name: Publish to PyPI
+        if: inputs.environment == 'pypi'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          print-hash: true
+
+      - name: Publish to TestPyPI
+        if: inputs.environment == 'testpypi'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          print-hash: true
