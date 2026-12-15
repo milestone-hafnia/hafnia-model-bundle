@@ -28,6 +28,16 @@ jobs:
     needs: [lint, test]
     uses: ./.github/workflows/build.yaml
 
+  # Manual dry run of the publish path: Actions tab -> CI -> Run workflow (pick any branch). Uploads to TestPyPI only.
+  # Use it to prove the trusted publisher (workflow ci_cd.yaml, environment testpypi) before a real release.
+  publish-testpypi:
+    name: Publish Package to TestPyPI (manual)
+    needs: build
+    if: github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/publish_pypi.yaml
+    with:
+      environment: testpypi
+
   # Release: merging a version bump to main publishes it. Skipped when a GitHub Release v<version> already exists.
   check-release:
     name: Check if Release Exists
