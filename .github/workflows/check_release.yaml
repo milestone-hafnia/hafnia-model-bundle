@@ -31,10 +31,13 @@ jobs:
           VERSION: ${{ inputs.package-version }}
         run: |
           TAG="v${VERSION}"
-          if gh release view "$TAG" --repo="$GITHUB_REPOSITORY" &>/dev/null; then
+          if OUT=$(gh release view "$TAG" --repo="$GITHUB_REPOSITORY" 2>&1); then
             echo "Release $TAG already exists. Nothing to publish."
             echo "make_release=false" >> "$GITHUB_OUTPUT"
-          else
+          elif grep -qi "release not found" <<<"$OUT"; then
             echo "Release $TAG does not exist. Will publish."
             echo "make_release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Could not check whether release $TAG exists: $OUT"
+            exit 1
           fi

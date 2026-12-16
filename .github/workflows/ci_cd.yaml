@@ -52,7 +52,7 @@ jobs:
         run: ls -la dist/
 
       - name: Publish to testpypi
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           repository-url: https://test.pypi.org/legacy/
           print-hash: true
@@ -87,9 +87,11 @@ jobs:
         run: ls -la dist/
 
       - name: Publish to pypi
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           print-hash: true
+          # A retry after a failed create-release must not fail on files already on PyPI.
+          skip-existing: true
 
   # Created only after a successful publish, so a failed publish can be retried by re-running the workflow.
   create-release:
