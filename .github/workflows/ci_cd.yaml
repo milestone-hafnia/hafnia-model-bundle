@@ -22,3 +22,90 @@ jobs:
   test:
     name: Tests
     uses: ./.github/workflows/tests.yaml
+
+  build:
+    name: Build Package
+    needs: [lint, test]
+    uses: ./.github/workflows/build.yaml
+
+  # Manual dry run of the publish path: Actions tab -> CI -> Run workflow (pick any branch). Uploads to TestPyPI only.
+  # Trusted publishing: PyPI matches repository + this workflow file (ci_cd.yaml) + the environment name. The publish
+  # jobs are inline here, not a reusable workflow: PyPI does not support reusable workflows for trusted publishing.
+  publish-testpypi:
+    name: Publish Package to TestPyPI (manual)
+    needs: build
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: testpypi
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Download package artifact
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: python-package
+          path: dist/
+
+      - name: List package files
+        run: ls -la dist/
+
+      - name: Publish to testpypi
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          print-hash: true
+
+  # Release: merging a version bump to main publishes it. Skipped when a GitHub Release v<version> already exists.
+  check-release:
+    name: Check if Release Exists
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/check_release.yaml
+    with:
+      package-version: ${{ needs.build.outputs.package-version }}
+
+  publish-pypi:
+    name: Publish Package to PyPI
+    needs: [build, check-release]
+    if: needs.check-release.outputs.make_release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Download package artifact
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: python-package
+          path: dist/
+
+      - name: List package files
+        run: ls -la dist/
+
+      - name: Publish to pypi
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          print-hash: true
+          # A retry after a failed create-release must not fail on files already on PyPI.
+          skip-existing: true
+
+  # Created only after a successful publish, so a failed publish can be retried by re-running the workflow.
+  create-release:
+    name: Create GitHub Release
+    needs: [build, publish-pypi]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.build.outputs.package-version }}
+        run: |
+          gh release create "v${VERSION}" --repo="$GITHUB_REPOSITORY" --target="$GITHUB_SHA" \
+            --title="${GITHUB_REPOSITORY#*/} ${VERSION}" --generate-notes

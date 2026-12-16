@@ -1,0 +1,38 @@
+name: Build Package
+
+on:
+  workflow_call:
+    outputs:
+      package-version:
+        description: "The package version from pyproject.toml"
+        value: ${{ jobs.build.outputs.package-version }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      package-version: ${{ steps.extract-version.outputs.package_version }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Extract package version
+        id: extract-version
+        run: |
+          VERSION=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          echo "package_version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.11.7"
+
+      - name: Build the wheel and sdist
+        run: uv build
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: python-package
+          path: dist/
+          retention-days: 1

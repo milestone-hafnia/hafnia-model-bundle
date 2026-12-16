@@ -1,6 +1,6 @@
 [project]
 name = "hafnia-model-bundle"
-version = "0.1.0"
+version = "0.1.1"
 description = "Model bundles: describe a model as a graph of components, convert it to OpenVINO and run any bundle"
 readme = "README.md"
 authors = [{ name = "Milestone Systems", email = "hafniaplatform@milestone.dk" }]
